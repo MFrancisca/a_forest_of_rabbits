@@ -2,7 +2,8 @@
 """Admin customisations for the pigments snippets.
 
 The other pigments models are registered with @register_snippet in models.py.
-Pigment is registered here, through a viewset, so its listing can have filters.
+Pigment and Paint are registered here, through viewsets, so their listings can
+have filters.
 """
 import django_filters
 from django import forms
@@ -11,7 +12,8 @@ from wagtail.admin.filters import WagtailFilterSet
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from pigments.models import Formula, Paint, Pigment
+from pigments.models import Brand, Formula, Paint, Pigment
+from pigments.pigment_codes import normalize_pigment_codes
 
 # Select2 4.0.13, served from static (checked against cdnjs's SRI hashes) rather
 # than a CDN, so nothing third-party runs in the admin.
@@ -62,3 +64,62 @@ class PigmentViewSet(SnippetViewSet):
 
 
 register_snippet(PigmentViewSet)
+
+
+class PigmentCodesField(forms.CharField):
+    """Pigment codes typed into a filter, in the stored form; rejects anything else."""
+
+    def clean(self, value):
+        value = super().clean(value)
+        try:
+            return normalize_pigment_codes(value)
+        except ValueError as error:
+            raise forms.ValidationError(str(error)) from error
+
+
+class PigmentCodesFilter(django_filters.CharFilter):
+    field_class = PigmentCodesField
+
+
+class PaintFilterSet(WagtailFilterSet):
+    brand = django_filters.ModelChoiceFilter(
+        label='Brand', queryset=Brand.objects.all(), empty_label='Any brand')
+    has_equivalent_in = django_filters.ModelChoiceFilter(
+        label='Has an equivalent in',
+        help_text='Paints made from exactly the same pigments as a paint of this brand.',
+        queryset=Brand.objects.all(),
+        empty_label='Any brand',
+        method='filter_has_equivalent_in',
+    )
+    pigments = PigmentCodesFilter(
+        label='Contains pigments',
+        help_text='e.g. "PG7" or "PG7, PW6": paints with all of these, and maybe others.',
+        method='filter_pigments',
+    )
+    exact_pigments = PigmentCodesFilter(
+        label='Exactly these pigments',
+        help_text='e.g. "PY3, PW6, PG7", in any order.',
+        method='filter_exact_pigments',
+    )
+
+    class Meta:
+        model = Paint
+        fields = []
+
+    def filter_has_equivalent_in(self, queryset, name, value):
+        return queryset.with_equivalent_in(value)
+
+    def filter_pigments(self, queryset, name, value):
+        return queryset.with_pigments(value)
+
+    def filter_exact_pigments(self, queryset, name, value):
+        return queryset.with_exact_pigments(value)
+
+
+class PaintViewSet(SnippetViewSet):
+    model = Paint
+    filterset_class = PaintFilterSet
+    list_display = ['name', 'brand', 'pigment_code', 'abbreviation']
+
+
+register_snippet(PaintViewSet)

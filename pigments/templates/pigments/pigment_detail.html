@@ -138,13 +138,12 @@
           {# Mobile-only legend (below notation, inside tab panel) #}
           <div class="mt-4 lg:hidden">
             {% for part in formula.parts.all %}
-            <div class="flex items-center gap-2 mb-2">
-              {% if part.paint.hex_color %}
-              <span class="w-4 h-4 rounded-sm border border-line-strong flex-shrink-0"
-                    style="background-color: {{ part.paint.hex_color }}"></span>
-              {% endif %}
+            <div class="flex flex-wrap items-baseline gap-x-2 mb-2">
               <span class="text-sm font-mono font-semibold text-ink">{{ part.paint.abbreviation }}</span>
               <span class="text-sm text-ink-muted">{{ part.paint.name }}</span>
+              {% if part.paint.pigment_code %}
+              <span class="text-xs font-mono text-ink-subtle">{{ part.paint.pigment_code }}</span>
+              {% endif %}
             </div>
             {% endfor %}
           </div>
@@ -159,13 +158,14 @@
           <div x-show="activeTab === {{ forloop.counter0 }}"{% if not forloop.first %} x-cloak{% endif %}>
             <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-subtle mb-3">Legend</h3>
             {% for part in formula.parts.all %}
-            <div class="flex items-center gap-2 mb-2">
-              {% if part.paint.hex_color %}
-              <span class="w-4 h-4 rounded-sm border border-line-strong flex-shrink-0"
-                    style="background-color: {{ part.paint.hex_color }}"></span>
-              {% endif %}
-              <span class="text-sm font-mono font-semibold text-ink w-6">{{ part.paint.abbreviation }}</span>
-              <span class="text-sm text-ink-muted">{{ part.paint.name }}</span>
+            <div class="flex items-baseline gap-2 mb-2">
+              <span class="text-sm font-mono font-semibold text-ink w-6 flex-shrink-0">{{ part.paint.abbreviation }}</span>
+              <div class="flex flex-col">
+                <span class="text-sm text-ink-muted">{{ part.paint.name }}</span>
+                {% if part.paint.pigment_code %}
+                <span class="text-xs font-mono text-ink-subtle">{{ part.paint.pigment_code }}</span>
+                {% endif %}
+              </div>
             </div>
             {% endfor %}
           </div>

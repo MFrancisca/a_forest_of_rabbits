@@ -58,7 +58,7 @@ class PaintFactory(DjangoModelFactory):
 
     brand = factory.SubFactory(BrandFactory)
     name = factory.Sequence(lambda n: f'Paint {n}')
-    hex_color = factory.Sequence(lambda n: f'#{n:06x}')
+    pigment_code = factory.Sequence(lambda n: f'PB{n}')
     abbreviation = factory.Sequence(lambda n: chr(65 + (n % 26)))  # A, B, C, ... Z, A, ...
 
 

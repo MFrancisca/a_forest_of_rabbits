@@ -5,7 +5,7 @@
       "Copy this file, remove _instructions, and fill in your real data.",
       "All fields marked REQUIRED must be present. Optional fields can be omitted.",
       "abbreviation: short code used in formula notation (e.g. 'W' for white, 'UB' for ultramarine blue). Same color concept should use the same abbreviation across all brands.",
-      "hex_color: CSS hex color for the paint swatch, e.g. '#A3B2C1'. Leave empty string if unknown.",
+      "pigment_code: Colour Index codes of the pigments the brand uses in the paint, comma-separated, e.g. 'PW6, PB29'. Leave empty string if unknown.",
       "parts: numeric quantity — use integers where possible (3 not 3.0). Decimals allowed (1.5).",
       "parts can also be 'Δ' (or 'delta' / 'trace') for a quantity too small to measure — a trace amount. Use this instead of a number when the recipe calls for the mathematical delta symbol.",
       "date_start / date_end: year CE as integer, e.g. 800. Use null if unknown.",
@@ -28,14 +28,14 @@
               "paint_name": "Burnt Sienna",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "Br",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": 2
             },
             {
               "paint_name": "Light Purple",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "P",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "Δ"
             }
           ]
@@ -66,14 +66,14 @@
               "paint_name": "Cerulean Blue",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "CB",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": 2
             },
             {
               "paint_name": "Ultramarine Blue",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "UB",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": 1
             }
           ]
@@ -104,28 +104,28 @@
               "paint_name": "Vibrant Green",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "G",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": 3
             },
             {
               "paint_name": "Lake Orange Light",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "O",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "1"
             },
             {
               "paint_name": "Zinc White",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "W",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "6"
             },
             {
               "paint_name": "Ultramarine",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "UB",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "Δ"
             }
           ]
@@ -156,21 +156,21 @@
               "paint_name": "Cadmium Yellow Pale",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "Y",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": 3
             },
             {
               "paint_name": "Spectrum Red",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "R",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "Δ"
             },
             {
               "paint_name": "Vibrant Green",
               "paint_brand": "Winstor & Newton",
               "abbreviation": "G",
-              "hex_color": "",
+              "pigment_code": "",
               "parts": "Δ"
             }
           ]

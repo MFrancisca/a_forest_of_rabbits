@@ -1,0 +1,11 @@
+{% if not has_codes %}
+  <p class="help">Save this paint with its pigment codes to see the paints made from the same pigments.</p>
+{% elif equivalents %}
+  <ul>
+    {% for paint in equivalents %}
+      <li><a href="{% url 'wagtailsnippets_pigments_paint:edit' paint.pk %}">{{ paint.brand }} — {{ paint.name }}</a></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="help">No other paint is made from exactly these pigments.</p>
+{% endif %}
