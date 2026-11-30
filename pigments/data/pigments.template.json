@@ -5,7 +5,7 @@
       "Copy this file, remove _instructions, and fill in your real data.",
       "All fields marked REQUIRED must be present. Optional fields can be omitted.",
       "abbreviation: short code used in formula notation (e.g. 'W' for white, 'UB' for ultramarine blue). Same color concept should use the same abbreviation across all brands.",
-      "hex_color: CSS hex color for the paint swatch, e.g. '#A3B2C1'. Leave empty string if unknown.",
+      "pigment_code: Colour Index codes of the pigments the brand uses in the paint, comma-separated, e.g. 'PW6, PB29'. Leave empty string if unknown.",
       "parts: numeric quantity — use integers where possible (3 not 3.0). Decimals allowed (1.5).",
       "date_start / date_end: year CE as integer, e.g. 800. Use null if unknown.",
       "page_reference: folio, chapter, or page, e.g. 'folio 12r' or 'chapter III'. Empty string if none.",
@@ -39,14 +39,14 @@
               "paint_name": "REQUIRED — e.g. Lead White",
               "paint_brand": "REQUIRED — brand that makes this paint, e.g. Rublev Colours",
               "abbreviation": "REQUIRED — short code, e.g. W",
-              "hex_color": "REQUIRED — e.g. #F5F0E8 (empty string if unknown)",
+              "pigment_code": "REQUIRED — e.g. PW6 (empty string if unknown)",
               "parts": 3
             },
             {
               "paint_name": "REQUIRED — second paint in formula",
               "paint_brand": "REQUIRED",
               "abbreviation": "REQUIRED — e.g. UB",
-              "hex_color": "#1B3A8C",
+              "pigment_code": "PB29",
               "parts": 1
             }
           ]

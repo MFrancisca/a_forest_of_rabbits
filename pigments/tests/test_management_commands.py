@@ -37,9 +37,9 @@ def test_load_initial_pigments_parses_trace_amount(tmp_path):
                         'notes': '',
                         'parts': [
                             {'paint_name': 'Base Paint', 'paint_brand': 'Test Brand',
-                             'abbreviation': 'B', 'hex_color': '', 'parts': 3},
+                             'abbreviation': 'B', 'pigment_code': '', 'parts': 3},
                             {'paint_name': 'Trace Paint', 'paint_brand': 'Test Brand',
-                             'abbreviation': 'T', 'hex_color': '', 'parts': 'Δ'},
+                             'abbreviation': 'T', 'pigment_code': '', 'parts': 'Δ'},
                         ],
                     },
                 ],

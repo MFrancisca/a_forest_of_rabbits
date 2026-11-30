@@ -580,3 +580,15 @@ def test_manuscript_row_with_only_a_missing_illumination_does_not_expand():
     html, _ = _detail_html(pigment)
 
     assert 'aria-controls="manuscript-notes-' not in html
+
+
+@pytest.mark.django_db
+def test_detail_legend_shows_paint_pigment_code():
+    from pigments.factories import FormulaPartFactory, PaintFactory
+    formula = FormulaFactory()
+    FormulaPartFactory(formula=formula, paint=PaintFactory(name='Zinc White', pigment_code='PW4'))
+    url = reverse('pigments:detail', kwargs={'pk': formula.pigment.pk})
+    html = Client().get(url).content.decode()
+    # Shown in both the mobile and the desktop legend.
+    assert html.count('PW4') == 2
+    assert 'background-color' not in html

@@ -7,6 +7,8 @@ from modelcluster.models import ClusterableModel
 from wagtail.models import Collection, Orderable
 
 from core.collections import top_level_collection
+from pigments.panels import EquivalentPaintsPanel
+from pigments.pigment_codes import SEPARATOR, normalize_pigment_codes, parse_pigment_codes
 from wagtail.snippets.models import register_snippet
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 
@@ -91,11 +93,47 @@ class Brand(models.Model):
         return self.name
 
 
-@register_snippet
+class PaintQuerySet(models.QuerySet):
+    """Lookups on pigment codes, shared by the admin filters and the public site."""
+
+    def with_pigments(self, text):
+        """Paints whose codes include every code in `text` (and maybe others).
+
+        Raises ValueError if `text` holds something that isn't a pigment code.
+        """
+        queryset = self
+        for code in parse_pigment_codes(text):
+            # Match whole codes in the stored form, so PB1 doesn't match PB15.
+            queryset = queryset.filter(
+                models.Q(pigment_code=code)
+                | models.Q(pigment_code__startswith=code + SEPARATOR)
+                | models.Q(pigment_code__endswith=SEPARATOR + code)
+                | models.Q(pigment_code__contains=SEPARATOR + code + SEPARATOR)
+            )
+        return queryset
+
+    def with_exact_pigments(self, text):
+        """Paints whose codes are exactly the codes in `text`, in any order."""
+        return self.filter(pigment_code=normalize_pigment_codes(text))
+
+    def equivalent_to(self, paint):
+        """Other paints, of any brand, made from exactly the same pigments as `paint`."""
+        if not paint.pigment_code:
+            return self.none()
+        return self.filter(pigment_code=paint.pigment_code).exclude(pk=paint.pk)
+
+    def with_equivalent_in(self, brand):
+        """Paints of other brands that share their exact pigment list with a paint of `brand`."""
+        brand_codes = Paint.objects.filter(brand=brand).exclude(pigment_code='').values('pigment_code')
+        return self.filter(pigment_code__in=brand_codes).exclude(brand=brand)
+
+
 class Paint(models.Model):
     """
     A specific paint product from a brand (e.g. Rublev 'Lead White').
     Used as ingredients in Formula parts.
+
+    Registered as a snippet in wagtail_hooks.py, through a viewset with filters.
     """
 
     brand = models.ForeignKey(
@@ -104,10 +142,11 @@ class Paint(models.Model):
         related_name='paints',
     )
     name = models.CharField(max_length=255)
-    hex_color = models.CharField(
-        max_length=7,
+    pigment_code = models.CharField(
+        max_length=100,
         blank=True,
-        help_text='CSS hex e.g. #A3B2C1',
+        help_text='Colour Index codes of the pigments the brand uses in this paint, '
+                  'e.g. "PW6, PB29". Saved sorted, so the order you type them in doesn\'t matter.',
     )
     abbreviation = models.CharField(
         max_length=10,
@@ -118,9 +157,12 @@ class Paint(models.Model):
     panels = [
         FieldPanel('brand'),
         FieldPanel('name'),
-        FieldPanel('hex_color'),
+        FieldPanel('pigment_code'),
         FieldPanel('abbreviation'),
+        EquivalentPaintsPanel(heading='Equivalent paints'),
     ]
+
+    objects = PaintQuerySet.as_manager()
 
     class Meta:
         ordering = ['brand', 'name']
@@ -129,6 +171,36 @@ class Paint(models.Model):
 
     def __str__(self):
         return f'{self.brand} — {self.name}'
+
+    def clean(self):
+        super().clean()
+        try:
+            self.pigment_code = normalize_pigment_codes(self.pigment_code)
+        except ValueError as error:
+            raise ValidationError({'pigment_code': str(error)}) from error
+        # Checked again after normalising, which adds ", " between codes.
+        max_length = self._meta.get_field('pigment_code').max_length
+        if len(self.pigment_code) > max_length:
+            raise ValidationError({'pigment_code': (
+                f'Too many codes: saved as "{self.pigment_code}", which is longer '
+                f'than {max_length} characters.')})
+
+    def save(self, *args, **kwargs):
+        # Normalise here too, for paints saved outside a form (e.g. by
+        # load_initial_pigments): equivalence lookups rely on the stored form.
+        # A value that isn't pigment codes raises ValueError instead of being stored.
+        self.pigment_code = normalize_pigment_codes(self.pigment_code)
+        super().save(*args, **kwargs)
+
+    @property
+    def pigment_codes(self):
+        """The codes as a list, e.g. ['PG7', 'PW6', 'PY3']."""
+        return self.pigment_code.split(SEPARATOR) if self.pigment_code else []
+
+    def equivalents(self):
+        """Other paints made from exactly the same pigments, by brand then name."""
+        return (Paint.objects.equivalent_to(self)
+                .select_related('brand').order_by('brand__name', 'name'))
 
 
 MANUSCRIPTS_COLLECTION_NAME = 'Manuscripts'

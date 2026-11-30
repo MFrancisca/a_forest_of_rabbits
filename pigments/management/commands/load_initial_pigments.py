@@ -226,7 +226,7 @@ class Command(BaseCommand):
                         brand=paint_brand,
                         defaults={
                             'abbreviation': part_data.get('abbreviation', ''),
-                            'hex_color': part_data.get('hex_color', ''),
+                            'pigment_code': part_data.get('pigment_code', ''),
                         },
                     )
                     parts_qty, is_trace = _parse_parts_quantity(part_data['parts'])
